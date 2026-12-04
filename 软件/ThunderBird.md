@@ -7,4 +7,4 @@
 hzuvryqwunmzzssi
 
 
-等
+登gmail需要开tun模式的梯子
