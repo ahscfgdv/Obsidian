@@ -124,9 +124,11 @@ def parse_table_cells(rows, src):
         qtype = "单选题"
     else:
         qtype = "多选题"
-    # 清理题干前序号
-    _, qtext = qnum(qtext)
-    return {"src": src, "type": qtype, "num": seq, "stem": qtext, "options": opts,
+    # 清理题干前序号（仅当确实带序号时覆盖）
+    n, cleaned = qnum(qtext)
+    if n is not None:
+        qtext = cleaned
+    return {"src": src, "type": qtype, "num": seq, "stem": qtext or "", "options": opts,
             "answer": ans, "explanation": expl, "score": score}
 
 # ---------------- 第2份：行内答案（题号开头，末尾答案） ----------------
@@ -167,20 +169,26 @@ def parse_inline_bank(name):
         # 末尾答案：从最后一行取
         ans = ""
         if buf:
-            last = buf[-1]
-            a = is_answer_token(last)
-            if a:
-                # 整行就是答案，丢掉
-                ans = a
-                buf = buf[:-1]
-            else:
-                # 行内尾部答案，如 "... 对" / "... B"
-                m = re.search(r"[\s。.．？?！!：:）)]([A-Ea-e]{1,5}|对|错|正确|错误)\s*[。.]?\s*$", last)
-                if m:
-                    a = m.group(1)
-                    ans = ANS_WORDS[a] if a in ANS_WORDS else a.upper()
-                    # 从题干剥离末尾答案（含其前分隔标点）
-                    buf[-1] = last[:m.start()].rstrip(" 。.")
+            # 优先从题干行(buf[0])末尾取答案
+            first = buf[0]
+            m = re.search(r"[\s。.．？?！!：:）)]([A-Ea-e]{1,5}|对|错|正确|错误)\s*[。.]?\s*$", first)
+            if m:
+                a = m.group(1)
+                ans = ANS_WORDS[a] if a in ANS_WORDS else a.upper()
+                buf[0] = first[:m.start()].rstrip(" 。.？?")
+            # 再看最后一行
+            if not ans:
+                last = buf[-1]
+                a = is_answer_token(last)
+                if a:
+                    ans = a
+                    buf = buf[:-1]
+                else:
+                    m2 = re.search(r"[\s。.．？?！!：:）)]([A-Ea-e]{1,5}|对|错|正确|错误)\s*[。.]?\s*$", last)
+                    if m2:
+                        a = m2.group(1)
+                        ans = ANS_WORDS[a] if a in ANS_WORDS else a.upper()
+                        buf[-1] = last[:m2.start()].rstrip(" 。.")
         stem_parts = []
         opts = []
         for x in buf:
@@ -190,9 +198,9 @@ def parse_inline_bank(name):
             else:
                 stem_parts.append(x)
         stem = "".join(stem_parts).strip()
-        if not stem:
-            i = j
-            continue
+        # 清理源文档夹带的答题噪声（如 "答错了！"、"abcd/acd/ad" 等作答痕迹）
+        stem = re.sub(r"(答错了|答对了)[！!。.]?\s*$", "", stem).strip()
+        stem = re.sub(r"[\s，,]?[A-Ea-e]{1,5}([/\\、,，][A-Ea-e]{1,5})*\s*(答错了|答对了)?[！!。.]?\s*$", "", stem).strip()
         if not ans:
             # 无答案可能题干与答案分行（下一行是 对/错）
             if j < len(raw):
@@ -200,6 +208,8 @@ def parse_inline_bank(name):
                 if a2:
                     ans = a2
                     j += 1
+        # 选项按字母序排序（源文档部分选项顺序错乱）
+        opts = sorted(opts, key=lambda o: o[0] if o[0] in "ABCDE" else "Z")
         qtype = "判断题" if ans in ("正确", "错误") else ("选择题" if opts else "单选题")
         questions.append({"src": name, "type": qtype, "num": str(num), "stem": stem,
                           "options": opts, "answer": ans, "explanation": "", "score": ""})
@@ -344,6 +354,8 @@ def parse_color_bank(name):
             i += 1
             continue
         qtype = "判断题" if ans in ("正确", "错误") else ("多选题" if len(ans) > 1 else ("单选题" if opts else "单选题"))
+        if qtype != "判断题":
+            opts = sorted(opts, key=lambda o: o[0] if o[0] in "ABCDE" else "Z")
         questions.append({"src": name, "type": qtype, "num": str(num), "stem": stem,
                           "options": opts, "answer": ans, "explanation": "", "score": ""})
         i = j
