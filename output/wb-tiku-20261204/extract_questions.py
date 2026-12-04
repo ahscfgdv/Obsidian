@@ -50,15 +50,21 @@ def parse_table_bank(name):
     for b in blocks:
         if b.get("type") != "table":
             continue
-        cells = b.get("cells", [])
-        rows = []
-        for c in cells:
-            t = clean(c.get("text", ""))
-            rows.append(t)
-        joined = " / ".join(x for x in rows if x)
+        tb = b.get("table") or {}
+        cells = tb.get("cells", [])
+        # 每个单元格用 paragraphs 取行（text 字段会丢失换行）
+        flat = []
+        for c in sorted(cells, key=lambda c: (c.get("row", 0), c.get("col", 0))):
+            pgs = c.get("paragraphs") or []
+            if pgs:
+                for pg in pgs:
+                    flat.append(clean(pg.get("text", "")))
+            else:
+                flat.append(clean(c.get("text", "")))
+        joined = " / ".join(x for x in flat if x)
         if "标准答案" not in joined:
             continue
-        questions.append(parse_table_cells(rows, name))
+        questions.append(parse_table_cells(flat, name))
     return [q for q in questions if q]
 
 def parse_table_cells(rows, src):
@@ -163,18 +169,18 @@ def parse_inline_bank(name):
         if buf:
             last = buf[-1]
             a = is_answer_token(last)
-            # 行内尾部答案，如 "... 对" / "... B"
-            if a is None:
-                m = re.search(r"\s+([A-Ea-e]{1,5}|对|错|正确|错误)\s*[。.]?\s*$", last)
-                if m:
-                    a = m.group(1)
-                    if a in ANS_WORDS:
-                        a = ANS_WORDS[a]
-                    else:
-                        a = a.upper()
             if a:
+                # 整行就是答案，丢掉
                 ans = a
                 buf = buf[:-1]
+            else:
+                # 行内尾部答案，如 "... 对" / "... B"
+                m = re.search(r"[\s。.．？?！!：:）)]([A-Ea-e]{1,5}|对|错|正确|错误)\s*[。.]?\s*$", last)
+                if m:
+                    a = m.group(1)
+                    ans = ANS_WORDS[a] if a in ANS_WORDS else a.upper()
+                    # 从题干剥离末尾答案（含其前分隔标点）
+                    buf[-1] = last[:m.start()].rstrip(" 。.")
         stem_parts = []
         opts = []
         for x in buf:
