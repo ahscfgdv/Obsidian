@@ -18,20 +18,31 @@
 3. 在 `Reboot server` 处选择 `Power Cycle Server`（或按工单要求选 `Hard Reset Server`），点击 `Reboot`
 4. 进入 `Operations → KVM` 观察开机自检过程
 
+![BMC Server power operations 重启页面](sop-images/01-bmc-power-operations.png)
+
+![POST 自检与硬件信息](sop-images/02-post-hardware.png)
+
 ### 2. 进入 BIOS 选择 U 盘启动
 
 1. 开机 POST 阶段出现 `Press <F2> to Setup or <F6> to Boot Menu or <F12> to PXE Boot` 时，按 `F2` 进入 BIOS（或按 `F6` 直接进启动菜单）
+
+![POST 阶段进 BIOS / 启动菜单按键提示](sop-images/03-post-boot-keys.png)
+
 2. 进入 `Aptio Setup - AMI` → `Save & Exit` 选项卡
 3. 在 `Boot Override` 列表中选择 U 盘启动项，例如 `CD/DVD ROM: GIGABYTE ... Partition 1 (KingstonDataTraveler 3.00000)`
    - 该项为一次性启动覆盖，不会改动服务器原有启动顺序
    - 不要误选 `centos (P1: SAMSUNG ...)` 或 UEFI 网卡启动项
 4. 回车确认，从 U 盘引导
 
+![Aptio Setup → Save & Exit → Boot Override 选择 U 盘](sop-images/04-bios-boot-override.png)
+
 ### 3. 进入 U 盘救援系统
 
 1. 出现 `GRUB version 2.12` 启动菜单后，选择 `Tencent Rescue Diagnosis`（或按现场要求选择 `Tencent Rescue Diagnosis_shuishan`）
 2. 默认高亮项会在 7 秒后自动执行，也可用方向键选择后回车
 3. 等待进入命令行环境
+
+![GRUB 启动菜单选择 Tencent Rescue Diagnosis](sop-images/05-grub-rescue.png)
 
 ### 4. 解压脚本包
 
