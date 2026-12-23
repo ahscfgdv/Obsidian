@@ -35,7 +35,7 @@
 
 ![Aptio Setup → Save & Exit → Boot Override 选择 U 盘](sop-images/04-bios-boot-override.png)
 
-### 3. 进入 U 盘救援系统
+### 3. 进入 U 盘系统
 
 1. 出现 `GRUB version 2.12` 启动菜单后，选择 `Tencent Rescue Diagnosis`（或按现场要求选择 `Tencent Rescue Diagnosis_shuishan`）
 2. 默认高亮项会在 7 秒后自动执行，也可用方向键选择后回车
