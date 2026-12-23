@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="docx-page-size" content="A4">
+<title>结单收集日志SOP</title>
+<style>
+:root {
+  --ff-body: "SimSun", "宋体", serif;
+  --ff-heading: "SimHei", "黑体", sans-serif;
+  --ff-mono: "Consolas", "Courier New", monospace;
+  --fs-title: 22pt;
+  --fs-h2: 15pt;
+  --fs-body: 12pt;
+  --fs-code: 10.5pt;
+  --fs-caption: 10.5pt;
+  --fw-bold: 700;
+  --fw-normal: 400;
+  --lh-body: 1.5;
+  --color-primary: #1565C0;
+  --color-text: #212121;
+  --color-muted: #616161;
+  --color-bg: #F5F7FA;
+  --color-border: #E0E0E0;
+  --indent-body: 2em;
+  --spacing-paragraph: 0.6em;
+  --spacing-section: 1.4em;
+  --spacing-block: 0.9em;
+  --padding-code: 10px;
+  --border-radius: 4px;
+  --page-content-width: var(--layout-contentWidth, 15.6cm);
+}
+@page {
+  margin: 2.2cm;
+  @bottom-center { content: counter(page); }
+}
+body {
+  max-width: var(--page-content-width);
+  margin-left: auto;
+  margin-right: auto;
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+}
+.doc-title {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-title);
+  font-weight: var(--fw-bold);
+  color: var(--color-primary);
+  text-align: center;
+  text-indent: 0;
+  margin-top: 0;
+  margin-bottom: var(--spacing-section);
+}
+h2 {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-bold);
+  color: var(--color-primary);
+  text-align: left;
+  text-indent: 0;
+  margin-top: var(--spacing-section);
+  margin-bottom: var(--spacing-paragraph);
+}
+p.body {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  color: var(--color-text);
+  text-align: left;
+  text-indent: var(--indent-body);
+  margin-top: 0;
+  margin-bottom: var(--spacing-paragraph);
+}
+p.lead {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  color: var(--color-text);
+  text-align: left;
+  text-indent: 0;
+  margin-top: 0;
+  margin-bottom: var(--spacing-paragraph);
+}
+ul, ol {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  color: var(--color-text);
+  text-align: left;
+  text-indent: 0;
+  margin-top: 0;
+  margin-bottom: var(--spacing-block);
+}
+li {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  color: var(--color-text);
+  text-align: left;
+  text-indent: 0;
+}
+code {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-code);
+  color: var(--color-text);
+}
+pre {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-code);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  padding: var(--padding-code);
+  text-align: left;
+  text-indent: 0;
+  margin-top: var(--spacing-paragraph);
+  margin-bottom: var(--spacing-block);
+}
+p.figure {
+  text-align: center;
+  text-indent: 0;
+  margin-top: var(--spacing-block);
+  margin-bottom: var(--spacing-paragraph);
+}
+p.caption {
+  font-size: var(--fs-caption);
+  color: var(--color-muted);
+  text-align: center;
+  text-indent: 0;
+  margin-top: 0;
+  margin-bottom: var(--spacing-block);
+}
+</style>
+</head>
+<body>
+<section role="body">
+<p class="doc-title">结单收集日志SOP</p>
+
+<h2>适用场景</h2>
+<p class="body">服务器硬件故障结单前，需通过 U 盘救援系统运行诊断脚本，收集各部件日志并随工单提交。</p>
+
+<h2>前置准备</h2>
+<ul>
+<li>准备已写入诊断脚本的 U 盘（如 KingstonDataTraveler 3.0），确认脚本包为 zip 或 tar 格式</li>
+<li>登录 BMC 管理页面（示例：<code>https://10.10.10.10</code>），确认 <code>Health</code>、<code>Power</code> 状态正常，KVM 可连接</li>
+<li>与派单人确认可以重启服务器</li>
+</ul>
+
+<h2>1. 重启服务器</h2>
+<ol>
+<li>在 BMC 左侧菜单进入 <code>Operations → Server power operations</code></li>
+<li>确认 <code>Boot settings override</code> 为 <code>None</code>（不设置永久启动覆盖），如需修改先点 <code>Save</code></li>
+<li>在 <code>Reboot server</code> 处选择 <code>Power Cycle Server</code>（或按工单要求选 <code>Hard Reset Server</code>），点击 <code>Reboot</code></li>
+<li>进入 <code>Operations → KVM</code> 观察开机自检过程</li>
+</ol>
+<p class="figure"><img src="D:/Project/Notes/工作/sop-images/01-bmc-power-operations.png" alt="BMC Server power operations 重启页面" width="520"></p>
+<p class="caption">图 1　BMC Server power operations 重启页面</p>
+<p class="figure"><img src="D:/Project/Notes/工作/sop-images/02-post-hardware.png" alt="POST 自检与硬件信息" width="520"></p>
+<p class="caption">图 2　POST 自检与硬件信息</p>
+
+<h2>2. 进入 BIOS 选择 U 盘启动</h2>
+<ol>
+<li>开机 POST 阶段出现 <code>Press &lt;F2&gt; to Setup or &lt;F6&gt; to Boot Menu or &lt;F12&gt; to PXE Boot</code> 时，按 <code>F2</code> 进入 BIOS（或按 <code>F6</code> 直接进启动菜单）</li>
+</ol>
+<p class="figure"><img src="D:/Project/Notes/工作/sop-images/03-post-boot-keys.png" alt="POST 阶段进 BIOS / 启动菜单按键提示" width="520"></p>
+<p class="caption">图 3　POST 阶段进 BIOS / 启动菜单按键提示</p>
+<ol start="2">
+<li>进入 <code>Aptio Setup - AMI</code> → <code>Save &amp; Exit</code> 选项卡</li>
+<li>在 <code>Boot Override</code> 列表中选择 U 盘启动项，例如 <code>CD/DVD ROM: GIGABYTE ... Partition 1 (KingstonDataTraveler 3.00000)</code>
+<ul>
+<li>该项为一次性启动覆盖，不会改动服务器原有启动顺序</li>
+<li>不要误选 <code>centos (P1: SAMSUNG ...)</code> 或 UEFI 网卡启动项</li>
+</ul>
+</li>
+<li>回车确认，从 U 盘引导</li>
+</ol>
+<p class="figure"><img src="D:/Project/Notes/工作/sop-images/04-bios-boot-override.png" alt="Aptio Setup → Save & Exit → Boot Override 选择 U 盘" width="520"></p>
+<p class="caption">图 4　Aptio Setup → Save &amp; Exit → Boot Override 选择 U 盘</p>
+
+<h2>3. 进入 U 盘系统</h2>
+<ol>
+<li>出现 <code>GRUB version 2.12</code> 启动菜单后，选择 <code>Tencent Rescue Diagnosis</code>（或按现场要求选择 <code>Tencent Rescue Diagnosis_shuishan</code>）</li>
+<li>默认高亮项会在 7 秒后自动执行，也可用方向键选择后回车</li>
+<li>等待进入命令行环境</li>
+</ol>
+<p class="figure"><img src="D:/Project/Notes/工作/sop-images/05-grub-rescue.png" alt="GRUB 启动菜单选择 Tencent Rescue Diagnosis" width="520"></p>
+<p class="caption">图 5　GRUB 启动菜单选择 Tencent Rescue Diagnosis</p>
+
+<h2>4. 挂载硬盘</h2>
+<p class="body">进入系统后先挂载硬盘分区，脚本压缩包在挂载目录下：</p>
+<pre><code>mount /dev/sda1 /mnt
+cd /mnt
+ls</code></pre>
+<ul>
+<li>若提示找不到设备，先用 <code>lsblk</code> 确认实际分区名</li>
+</ul>
+
+<h2>5. 解压脚本包</h2>
+<p class="body">在 <code>/mnt</code> 下用 <code>ls</code> 确认脚本包文件名，再按实际格式解压：</p>
+<pre><code># zip 格式（本 U 盘常用）
+unzip &lt;脚本包&gt;.zip
+
+# tar 包
+tar -xvf &lt;脚本包&gt;.tar
+
+# tar.gz 包
+tar -xzvf &lt;脚本包&gt;.tar.gz
+
+# tar.bz2 包
+tar -xjvf &lt;脚本包&gt;.tar.bz2
+
+# 解压到指定目录
+unzip &lt;脚本包&gt;.zip -d &lt;目标目录&gt;
+tar -xvf &lt;脚本包&gt;.tar -C &lt;目标目录&gt;</code></pre>
+
+<h2>6. 运行脚本收集日志</h2>
+<ol>
+<li>进入解压后的脚本文件夹：<code>cd &lt;脚本目录&gt;</code></li>
+<li>运行脚本（按脚本实际名称执行，如 <code>./&lt;脚本名&gt;.sh</code>；若无执行权限先 <code>chmod +x &lt;脚本名&gt;.sh</code>）</li>
+<li>脚本会逐项提示确认，输入 <code>y</code> 后回车；重复该操作，直到完成所有部件的检查</li>
+<li>脚本会输出一个日志文件，确认文件已生成且非空（输出路径以脚本提示为准）</li>
+</ol>
+
+<h2>7. 收尾</h2>
+<ol>
+<li>收集完成后重启服务器，使其从原系统启动</li>
+<li>待服务器启动正常、BMC 状态恢复后，拔出并取走 U 盘</li>
+<li>将生成的日志文件按工单要求上传/提交，核对新旧件 SN 等信息后结单</li>
+</ol>
+
+<h2>注意事项</h2>
+<ul>
+<li>操作前确认工单允许重启，避免影响在线业务</li>
+<li>粘贴维修标识，防止误碰其他在线设备与机柜 PDU</li>
+<li>进 BIOS 时只做一次性 Boot Override，不修改永久启动项；收集完重启确认已回到原启动顺序</li>
+<li>脚本文件名、日志输出路径以现场实际为准，提交前核对日志时间与工单一致</li>
+<li>U 盘用后及时归还，勿留在服务器 USB 口</li>
+</ul>
+</section>
+</body>
+</html>
