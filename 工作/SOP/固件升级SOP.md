@@ -41,3 +41,6 @@ BIOS升级要AC
 
 交换节点上的带外口
 L1之前是固定IP
+升级完成要用命令AC`ipmitool.exe -I lanplus -C 17 -H 10.10.10.13 -U Operator -P  raw 0x3a 0x18 1`
+
+![L1固件升级后版本信息](../images/L1固件升级后版本信息.png)
