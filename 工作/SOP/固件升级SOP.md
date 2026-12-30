@@ -29,3 +29,4 @@ BIOS升级要AC
 
 ## NPU升级
 
+![NPU固件升级后版本信息](../images/NPU固件升级后版本信息.jpg)
