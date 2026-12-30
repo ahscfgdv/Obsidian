@@ -38,6 +38,7 @@ BIOS升级要AC
 ![NPU固件升级后版本信息](../images/NPU固件升级后版本信息.jpg)
 
 升级RNIC网卡
+RNIC升级完 CPU按电源键下电 等5分钟 再上电
 
 ## L1升级
 
